@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="나만의 감상 아카이브 - 문화 생활 및 정보 컨텐츠의 감상과 지식을 기록하고 AI로 검증 및 추천받는 지적인 서재">
+  <title>Appreciation Archive | 나만의 감상 서고</title>
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Left Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="brand">
+      <h1 class="brand-logo" style="font-size: 1.15rem; white-space: nowrap;">나만의 감상 아카이브</h1>
+    </div>
+    
+    <nav class="nav-links">
+      <li>
+        <a class="nav-item active" data-section="dashboard">
+          <span class="nav-icon">📊</span> 대시보드
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-section="archive">
+          <span class="nav-icon">📂</span> 기록 목록
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-section="calendar">
+          <span class="nav-icon">📅</span> 기록 달력
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-section="search">
+          <span class="nav-icon">🔍</span> 검색 및 AI 추천
+        </a>
+      </li>
+      <li>
+        <a class="nav-item" data-section="genre">
+          <span class="nav-icon">⚙️</span> 설정
+        </a>
+      </li>
+    </nav>
+    
+    <div class="sidebar-footer">
+      "Scribere est agere"<br>
+      기록하는 것은 행동하는 것이다
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-wrapper">
+    <!-- Header -->
+    <header class="top-header">
+      <h2 id="section-title-display">대시보드</h2>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="open-create-modal-btn">
+          <span>➕</span> 새 기록 작성
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Content Body -->
+    <main class="content-body">
+      
+      <!-- ================= DASHBOARD SECTION ================= -->
+      <section id="dashboard-section" class="page-section active">
+        <!-- Stats Row -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">전체 아카이브 수</span>
+            <span class="stat-val" id="stat-total-records">0</span>
+            <span class="stat-desc">지금까지 축적된 지적 자산</span>
+          </div>
+          <div class="stat-card success">
+            <span class="stat-label">평균 문화 만족도</span>
+            <span class="stat-val" id="stat-culture-avg">★ 0.0</span>
+            <span class="stat-desc">문화/컨텐츠 감상 평균 점수</span>
+          </div>
+          <div class="stat-card warning">
+            <span class="stat-label">AI 정보 검증 평균</span>
+            <span class="stat-val" id="stat-info-avg">0%</span>
+            <span class="stat-desc">등록된 정보의 교차 신뢰도</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">이달의 기록</span>
+            <span class="stat-val" id="stat-monthly-records">0</span>
+            <span class="stat-desc">최근 30일 동안 작성된 기록</span>
+          </div>
+        </div>
+
+        <!-- AI Mind Taste Card -->
+        <div class="dashboard-insight">
+          <div class="insight-icon">💡</div>
+          <div class="insight-text">
+            <h3>AI 지적 취향 분석 보고서</h3>
+            <p id="dashboard-ai-summary">아카이브를 분석하기 위해 첫 기록을 작성해 보세요. 당신의 소비 성향 and 지식 정합성을 파악해 리포트를 제공합니다.</p>
+          </div>
+        </div>
+
+        <!-- Recent Logs Section -->
+        <div class="section-header">
+          <h3 class="section-title">최근 기록 목록</h3>
+          <button class="btn btn-secondary" onclick="document.querySelector('[data-section=archive]').click()">
+            전체 보기 <span>→</span>
+          </button>
+        </div>
+        
+        <div class="records-grid" id="dashboard-recent-grid">
+          <!-- Dynamically inserted by JS -->
+        </div>
+      </section>
+
+      <!-- ================= ARCHIVE LIST SECTION ================= -->
+      <section id="archive-section" class="page-section">
+        <!-- Genre Filters Tabs -->
+        <div class="genre-tabs-container">
+          <div class="genre-tabs" id="archive-genre-tabs">
+            <!-- Dynamically populated from active genres list -->
+          </div>
+          <div class="controls-bar">
+            <select class="select-custom" id="archive-sort-select">
+              <option value="newest">최신 등록순</option>
+              <option value="rating">높은 평점순</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Main Records Grid -->
+        <div class="records-grid" id="archive-records-grid">
+          <!-- Dynamically populated from JS -->
+        </div>
+
+        <!-- Empty State Container -->
+        <div class="empty-state" id="archive-empty-state" style="display: none;">
+          <div class="empty-icon">📂</div>
+          <h3>등록된 기록이 없습니다</h3>
+          <p>첫 감상이나 정보를 보관하기 위해 상단의 '새 기록 작성' 버튼을 눌러보세요.</p>
+        </div>
+      </section>
+
+      <!-- ================= CALENDAR SECTION ================= -->
+      <section id="calendar-section" class="page-section">
+        <div class="calendar-layout">
+          <!-- Left Calendar Selector -->
+          <div class="calendar-card">
+            <div class="calendar-header">
+              <button class="btn-icon" id="calendar-prev-month">◀</button>
+              <span class="calendar-month-year" id="calendar-month-year-display">2026년 6월</span>
+              <button class="btn-icon" id="calendar-next-month">▶</button>
+            </div>
+            
+            <div class="calendar-grid-weekdays">
+              <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+            </div>
+            <div class="calendar-grid-days" id="calendar-grid-days-container">
+              <!-- Grid generated via app.js -->
+            </div>
+          </div>
+
+          <!-- Right Details Panel -->
+          <div class="calendar-detail-panel">
+            <h3 class="date-selected-title" id="calendar-selected-date-display">2026년 06월 12일의 아카이브</h3>
+            <div class="calendar-records-list" id="calendar-records-list-container">
+              <!-- List of records written on selected date -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SEARCH & AI RECOMMENDATION SECTION ================= -->
+      <section id="search-section" class="page-section">
+        <div class="search-panel">
+          <!-- Title Keyword Search -->
+          <div class="search-bar-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input-field" id="search-title-input" placeholder="찾고 싶은 감상평의 제목 키워드를 입력하세요...">
+          </div>
+        </div>
+
+        <!-- Live Search Results & Counter -->
+        <div class="section-header">
+          <h3 class="section-title" id="search-results-counter">검색 결과 (0)</h3>
+        </div>
+
+        <div class="records-grid" id="search-results-grid" style="margin-bottom: 2.5rem;">
+          <!-- Live search matching cards go here -->
+        </div>
+
+        <!-- Dynamic Remedy Recommendation Box (Shows when card clicked/searched) -->
+        <div id="search-remedy-container" style="display: none; margin-bottom: 3rem;">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- Global Genre Recommendations & AI Analyzer -->
+        <div class="section-header">
+          <h3 class="section-title">AI 맞춤 추천 & 글로벌 서재</h3>
+        </div>
+
+        <div class="ai-recommendation-layout">
+          <!-- AI Preference Profile -->
+          <div class="ai-profile-card">
+            <div class="ai-avatar-section">
+              <div class="ai-avatar">🤖</div>
+              <h4 class="ai-profile-title">AI 지식 파트너</h4>
+              <div class="ai-tags" id="ai-recommend-profile-tags">
+                <span class="ai-tag">감상 대기중</span>
+              </div>
+            </div>
+            <p class="ai-analysis-text" id="ai-recommend-profile-analysis">
+              당신이 아카이브한 리뷰 데이터를 면밀히 검토하고 있습니다. 기록이 더 많아질수록 분석 정밀도가 향상됩니다.
+            </p>
+          </div>
+
+          <!-- Global Recommendations List with Sorting -->
+          <div class="ai-recommend-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="ai-recommend-genre-select" class="form-label" style="margin-bottom:0;">장르 선택: </label>
+                <select class="select-custom" id="ai-recommend-genre-select">
+                  <!-- Generated by active genres list -->
+                </select>
+              </div>
+              <select class="select-custom" id="ai-recommend-sort-select">
+                <option value="rating">다른 사람들의 평균 별점순</option>
+                <option value="reviews">리뷰 많은 순</option>
+              </select>
+            </div>
+
+            <div class="recommendation-list-grid" id="ai-recommendations-list">
+              <!-- Curated items loaded here -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS SECTION ================= -->
+      <section id="genre-section" class="page-section">
+        <div class="genre-manager-layout">
+          <!-- Current Genres List -->
+          <div class="genre-list-box">
+            <h3 class="section-title">등록된 장르 관리</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">장르별 입력 양식이 문화형(만족/불만족 별점 기술)과 정보형(AI 팩트체크 리포트 작동)으로 분리됩니다.</p>
+            <div class="genre-list" id="genre-manager-list">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Right Column: forms stacked -->
+          <div class="genre-forms-container" style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Add Genre Form -->
+            <div class="genre-form-box">
+              <h3 class="section-title" id="genre-form-title">새 장르 추가</h3>
+              <form id="genre-manager-form" style="margin-top: 1.5rem;" onsubmit="return false;">
+                <input type="hidden" id="genre-edit-id" value="">
+                
+                <div class="form-group">
+                  <label class="form-label" for="genre-input-name">장르 이름</label>
+                  <input type="text" class="form-input" id="genre-input-name" placeholder="예: 소설, 기술백서, 다큐멘터리" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="genre-input-type">장르 타입</label>
+                  <select class="form-select" id="genre-input-type" required>
+                    <option value="culture">문화형 (별점, 만족한 점, 불만족한 점 기록)</option>
+                    <option value="info">정보형 (정보 질 별점, AI 팩트체크 기능 탑재)</option>
+                  </select>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 2rem;">
+                  <button type="button" class="btn btn-secondary" id="genre-form-cancel-btn" style="display: none;">취소</button>
+                  <button type="submit" class="btn btn-primary" id="genre-form-submit-btn">추가하기</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Gemini API settings card -->
+            <div class="genre-form-box" id="gemini-api-card">
+              <h3 class="section-title">Gemini API 설정</h3>
+              <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem; margin-bottom: 1rem; line-height: 1.5;">
+                개인 Gemini API 키를 등록하면 모의 검증/추천이 아닌, **실제 다른 사람들의 네이버 포럼 및 OTT 리뷰를 참고**하여 Gemini AI가 실시간으로 고차원 문장 분석과 팩트체크를 진행합니다.<br>
+                <strong style="color: var(--accent-color);">* 키는 본인의 브라우저 로컬 저장소에만 안전하게 보관되며, 소스코드나 GitHub에는 저장되지 않습니다.</strong>
+              </p>
+              
+              <div class="form-group">
+                <label class="form-label" for="gemini-api-key-input">Gemini API Key</label>
+                <input type="password" class="form-input" id="gemini-api-key-input" placeholder="AIZAsy..." value="">
+              </div>
+
+              <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem;">
+                <button type="button" class="btn btn-secondary" id="gemini-api-delete-btn">연동 해제</button>
+                <button type="button" class="btn btn-primary" id="gemini-api-save-btn">연동 및 저장</button>
+              </div>
+
+              <p id="gemini-api-status" style="margin-top: 1rem; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-align: center;">
+                현재 모의 AI (시뮬레이터 모드)로 구동 중입니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODAL: RECORD CREATE & EDIT ================= -->
+  <div class="modal-overlay" id="record-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="record-modal-title">새 아카이브 기록 등록</h3>
+        <button class="btn-icon" id="record-modal-close" style="font-size: 1.25rem;">✕</button>
+      </div>
+      <form id="record-entry-form" onsubmit="return false;">
+        <input type="hidden" id="record-edit-id" value="">
+        
+        <div class="modal-body">
+          <!-- Title & Genre Grid -->
+          <div class="form-group-row">
+            <div class="form-group">
+              <label class="form-label" for="record-title">제목</label>
+              <input type="text" class="form-input" id="record-title" placeholder="도서명, 영화 제목, 자료 제목 등" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="record-genre">장르</label>
+              <select class="form-select" id="record-genre" required>
+                <!-- Generated dynamically by JS -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Date field -->
+          <div class="form-group">
+            <label class="form-label" for="record-date">소비/학습 날짜</label>
+            <input type="date" class="form-input" id="record-date" required>
+          </div>
+
+          <!-- General content description -->
+          <div class="form-group">
+            <label class="form-label" for="record-content">감상평 및 생각/질문</label>
+            <textarea class="form-textarea" id="record-content" placeholder="기억에 남기고 싶은 내용, 느낌 감상, 떠오른 질문을 적어주세요." required></textarea>
+          </div>
+
+          <!-- DYNAMIC SECTION: CULTURE -->
+          <div class="dynamic-form-section" id="form-culture-section">
+            <div class="form-group">
+              <label class="form-label">만족도 별점</label>
+              <div class="star-selector" id="culture-star-selector">
+                <span data-value="1">★</span>
+                <span data-value="2">★</span>
+                <span data-value="3">★</span>
+                <span data-value="4">★</span>
+                <span data-value="5">★</span>
+              </div>
+              <input type="hidden" id="record-culture-rating" value="5">
+            </div>
+            
+            <div class="form-group-row">
+              <div class="form-group">
+                <label class="form-label" for="record-pros">만족한 점 (Pros)</label>
+                <textarea class="form-textarea" id="record-pros" placeholder="작품의 훌륭했던 연출, 문장, 음악, 묘사 등을 작성해 주세요."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="record-cons">불만족한 점 (Cons)</label>
+                <textarea class="form-textarea" id="record-cons" placeholder="아쉬웠던 개연성, 과도한 설정, 연기력 등 보완되면 좋을 요소를 적어주세요."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- DYNAMIC SECTION: INFO -->
+          <div class="dynamic-form-section" id="form-info-section">
+            <div class="form-group">
+              <label class="form-label">정보의 질 별점</label>
+              <div class="star-selector" id="info-star-selector">
+                <span data-value="1">★</span>
+                <span data-value="2">★</span>
+                <span data-value="3">★</span>
+                <span data-value="4">★</span>
+                <span data-value="5">★</span>
+              </div>
+              <input type="hidden" id="record-info-rating" value="4">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">인공지능 팩트체크 검증</label>
+              <button type="button" class="btn btn-secondary" id="run-ai-verify-btn" style="width: 100%;">
+                🤖 AI 팩트체크 교차 검증 시작하기
+              </button>
+              <div class="ai-verification-box" id="ai-verification-results-container" style="display: none;">
+                <!-- AI verification loader and outputs go here -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="record-modal-cancel">취소</button>
+          <button type="submit" class="btn btn-primary">보관하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: RECORD VIEW DETAILS ================= -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="detail-title-display">작품 세부 사항</h3>
+        <button class="btn-icon" id="detail-modal-close" style="font-size: 1.25rem;">✕</button>
+      </div>
+      <div class="modal-body">
+        
+        <div class="detail-meta-grid">
+          <div class="detail-meta-item">
+            <span class="detail-label">장르</span>
+            <span class="detail-val" id="detail-genre-display">영화</span>
+          </div>
+          <div class="detail-meta-item">
+            <span class="detail-label">날짜</span>
+            <span class="detail-val" id="detail-date-display">2026-06-12</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="detail-label">나의 감상 / 핵심 기록</span>
+          <div class="detail-body" id="detail-content-display">
+            감상평 내용이 들어갑니다.
+          </div>
+        </div>
+
+        <!-- Dynamically rendered detailed sections -->
+        <div id="detail-culture-section" style="display: none;">
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <span class="detail-label">개인 만족도</span>
+            <div class="card-stars" id="detail-stars-display" style="font-size: 1.3rem; margin-top: 0.25rem;">
+              ★★★★★
+            </div>
+          </div>
+
+          <div class="detail-procon-box">
+            <div class="procon-item">
+              <span class="procon-label pro">👍 만족한 점</span>
+              <span class="procon-text" id="detail-pros-display">-</span>
+            </div>
+            <div class="procon-item">
+              <span class="procon-label con">👎 불만족한 점</span>
+              <span class="procon-text" id="detail-cons-display">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="detail-info-section" style="display: none;">
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <span class="detail-label">정보의 질 평가</span>
+            <div class="card-stars" id="detail-info-stars-display" style="font-size: 1.3rem; margin-top: 0.25rem;">
+              ★★★★☆
+            </div>
+          </div>
+
+          <div class="detail-ai-box">
+            <div class="detail-ai-header">
+              <span class="detail-ai-title">🤖 AI 신뢰성 검증 리포트</span>
+              <span class="detail-ai-score" id="detail-ai-score-display">92%</span>
+            </div>
+            
+            <div class="fact-check-list" id="detail-factchecks-display">
+              <!-- Fact checks injected here -->
+            </div>
+            
+            <div class="detail-ai-summary" id="detail-ai-summary-display">
+              검증 요약 결과가 들어갑니다.
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="detail-edit-btn">기록 수정</button>
+        <button class="btn btn-primary" id="detail-close-btn" style="background-color: var(--text-secondary);">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Script Modules -->
+  <script src="sampleData.js"></script>
+  <script src="aiEngine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
